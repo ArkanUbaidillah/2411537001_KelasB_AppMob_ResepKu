@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 
 /// Kontrak autentikasi. Widget hanya mengenal kontrak ini, sehingga
 /// widget test dapat memakai FakeAuthService tanpa Firebase.
@@ -46,7 +47,15 @@ class FirebaseAuthService implements AuthService {
     try {
       await _auth.signInWithEmailAndPassword(email: email, password: password);
     } on FirebaseAuthException catch (e) {
-      throw AuthException(messageFor(e.code));
+      var code = _codeOf(e);
+      // Tambahan untuk Windows: SDK desktop hanya mengirim "An internal error
+      // has occurred." saat email/password salah, tanpa kode dari server.
+      if (code == 'unknown-error' &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.windows) {
+        code = 'invalid-credential';
+      }
+      throw AuthException(messageFor(code));
     }
   }
 
@@ -57,7 +66,7 @@ class FirebaseAuthService implements AuthService {
       await _auth.createUserWithEmailAndPassword(
           email: email, password: password);
     } on FirebaseAuthException catch (e) {
-      throw AuthException(messageFor(e.code));
+      throw AuthException(messageFor(_codeOf(e)));
     }
   }
 
@@ -70,8 +79,35 @@ class FirebaseAuthService implements AuthService {
     try {
       await _auth.sendPasswordResetEmail(email: email);
     } on FirebaseAuthException catch (e) {
-      throw AuthException(messageFor(e.code));
+      throw AuthException(messageFor(_codeOf(e)));
     }
+  }
+
+  /// Tambahan untuk Windows (bukan dari modul): Firebase Auth versi desktop
+  /// mengirim kode 'unknown-error' untuk email/password salah. Kode asli dari
+  /// server (misalnya INVALID_LOGIN_CREDENTIALS) hanya ada di e.message,
+  /// jadi diterjemahkan dulu ke kode yang dikenal messageFor. Di Android
+  /// e.code sudah benar sehingga langsung dikembalikan.
+  static String _codeOf(FirebaseAuthException e) {
+    debugPrint('FirebaseAuthException: ${e.code} | ${e.message}');
+    if (e.code != 'unknown-error') return e.code;
+    final message = (e.message ?? '').toUpperCase();
+    const serverCodes = {
+      'INVALID_LOGIN_CREDENTIALS': 'invalid-credential',
+      'INVALID_CREDENTIAL': 'invalid-credential',
+      'INVALID_PASSWORD': 'wrong-password',
+      'EMAIL_NOT_FOUND': 'user-not-found',
+      'USER_DISABLED': 'user-disabled',
+      'EMAIL_EXISTS': 'email-already-in-use',
+      'WEAK_PASSWORD': 'weak-password',
+      'INVALID_EMAIL': 'invalid-email',
+      'OPERATION_NOT_ALLOWED': 'operation-not-allowed',
+      'TOO_MANY_ATTEMPTS': 'too-many-requests',
+    };
+    for (final entry in serverCodes.entries) {
+      if (message.contains(entry.key)) return entry.value;
+    }
+    return e.code;
   }
 
   /// Kode error Firebase -> pesan untuk user.
