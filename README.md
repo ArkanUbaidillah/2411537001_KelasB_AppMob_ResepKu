@@ -39,6 +39,13 @@ Unit test (Modul 8 Latihan 3): `flutter test test/recipe_service_test.dart`
 | `modul9-latihan1` | Modul 9 Latihan 1: urutan favorit tersimpan |
 | `modul9-latihan2` | Modul 9 Latihan 2: hapus semua favorit |
 | `modul9-latihan3` | Modul 9 Latihan 3 (bonus): migrasi versi 3 (cooked_count) |
+| `modul10-A` | Modul 10 Bagian A: Hero foto resep dan ikon favorit beranimasi (Checkpoint 1) |
+| `modul10-B` | Modul 10 Bagian B: login Firebase Authentication, AuthGate, tombol Keluar (Checkpoint 2) |
+| `modul10-C` | Modul 10 Bagian C: izin INTERNET, ikon, versi 1.0.0+10, signing rilis (Checkpoint 3) |
+| `modul10-D` | Modul 10 Bagian D: FakeAuthService, widget test login, unit test pesan error |
+| `modul10-latihan1` | Modul 10 Latihan 1: lupa password |
+| `modul10-latihan2` | Modul 10 Latihan 2: ketuk dua kali foto untuk favorit |
+| `modul10-latihan3` | Modul 10 Latihan 3 (bonus, branch `latihan3-firestore`): favorit per akun di Cloud Firestore |
 
 Untuk membuka kondisi aplikasi di satu langkah: `git checkout <tag>` lalu `flutter run`.
 Kembali ke versi terbaru: `git checkout main`.
