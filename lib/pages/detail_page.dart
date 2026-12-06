@@ -15,13 +15,41 @@ class DetailPage extends StatefulWidget {
   State<DetailPage> createState() => _DetailPageState();
 }
 
-class _DetailPageState extends State<DetailPage> {
+class _DetailPageState extends State<DetailPage>
+    with SingleTickerProviderStateMixin {
   late int _servings; // state lokal: hanya halaman ini yang butuh
+
+  // Latihan 2: hati putih yang "meletup" saat foto diketuk dua kali
+  late final AnimationController _heartController;
+  late final Animation<double> _heartScale;
 
   @override
   void initState() {
     super.initState();
     _servings = widget.recipe.servings; // nilai awal dari data resep
+    _heartController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _heartScale = Tween<double>(begin: 0, end: 1.2).animate(
+      CurvedAnimation(parent: _heartController, curve: Curves.elasticOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _heartController.dispose(); // controller wajib di-dispose
+    super.dispose();
+  }
+
+  // Latihan 2: ketuk dua kali hanya MENAMBAH favorit, tidak menghapus
+  Future<void> _onDoubleTap() async {
+    final favorites = context.read<FavoriteProvider>();
+    if (!favorites.isFavorite(widget.recipe)) {
+      favorites.toggle(widget.recipe);
+    }
+    await _heartController.forward(from: 0); // membesar dan memantul
+    if (mounted) await _heartController.reverse(); // lalu mengecil lagi
   }
 
   void _addServing() {
@@ -145,19 +173,39 @@ class _DetailPageState extends State<DetailPage> {
               ),
               // cached_network_image: foto disimpan di disk,
               // tidak diunduh ulang ketika aplikasi dibuka kembali
-              background: RecipeHero(
-                recipeId: recipe.id, // tag sama dengan di daftar dan grid
-                child: CachedNetworkImage(
-                  imageUrl: recipe.image,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => ColoredBox(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    child: const Center(child: Icon(Icons.restaurant_menu)),
-                  ),
-                  errorWidget: (context, url, error) => Image.asset(
-                    'assets/images/placeholder.png',
-                    fit: BoxFit.cover,
-                  ),
+              // Latihan 2: GestureDetector dan Stack membungkus RecipeHero
+              background: GestureDetector(
+                onDoubleTap: _onDoubleTap,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    RecipeHero(
+                      recipeId: recipe.id, // tag sama dengan di daftar dan grid
+                      child: CachedNetworkImage(
+                        imageUrl: recipe.image,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => ColoredBox(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          child: const Center(child: Icon(Icons.restaurant_menu)),
+                        ),
+                        errorWidget: (context, url, error) => Image.asset(
+                          'assets/images/placeholder.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                    // Hati besar di tengah foto; skala 0 = tidak terlihat
+                    Center(
+                      child: ScaleTransition(
+                        scale: _heartScale,
+                        child: const Icon(
+                          Icons.favorite,
+                          size: 96,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
