@@ -38,3 +38,7 @@ app.*.map.json
 /android/app/release
 /android/.gradle
 /android/local.properties
+
+# Modul 10 Langkah C.4: kunci rilis, JANGAN di-commit
+android/key.properties
+*.jks

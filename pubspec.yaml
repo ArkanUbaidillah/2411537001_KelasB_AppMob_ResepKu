@@ -2,7 +2,7 @@ name: resepku
 description: "ResepKu - Praktikum Aplikasi Mobile Modul 6-10 (DIF61145)."
 publish_to: "none"
 
-version: 1.0.0+1
+version: 1.0.0+10
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -28,6 +28,16 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   shared_preferences_platform_interface: ^2.4.1
+  flutter_launcher_icons: ^0.14.4
+
+# Ikon aplikasi: jalankan `dart run flutter_launcher_icons` (Modul 10, Langkah C.2)
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#F4511E"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_foreground_inset: 0 # gambar foreground sudah memiliki ruang tepi
 
 flutter:
   uses-material-design: true
