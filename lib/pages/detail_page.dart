@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:resepku/models/recipe.dart';
 import 'package:resepku/providers/favorite_provider.dart';
 import 'package:resepku/services/recipe_service.dart';
+import 'package:resepku/widgets/recipe_hero.dart';
 
 class DetailPage extends StatefulWidget {
   const DetailPage({super.key, required this.recipe});
@@ -144,16 +145,19 @@ class _DetailPageState extends State<DetailPage> {
               ),
               // cached_network_image: foto disimpan di disk,
               // tidak diunduh ulang ketika aplikasi dibuka kembali
-              background: CachedNetworkImage(
-                imageUrl: recipe.image,
-                fit: BoxFit.cover,
-                placeholder: (context, url) => ColoredBox(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  child: const Center(child: Icon(Icons.restaurant_menu)),
-                ),
-                errorWidget: (context, url, error) => Image.asset(
-                  'assets/images/placeholder.png',
+              background: RecipeHero(
+                recipeId: recipe.id, // tag sama dengan di daftar dan grid
+                child: CachedNetworkImage(
+                  imageUrl: recipe.image,
                   fit: BoxFit.cover,
+                  placeholder: (context, url) => ColoredBox(
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    child: const Center(child: Icon(Icons.restaurant_menu)),
+                  ),
+                  errorWidget: (context, url, error) => Image.asset(
+                    'assets/images/placeholder.png',
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ),
