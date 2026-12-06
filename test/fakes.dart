@@ -102,4 +102,8 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> signOut() async => _set(null);
+
+  // Latihan 1: cukup async kosong agar test tetap dapat di-compile
+  @override
+  Future<void> sendPasswordReset(String email) async {}
 }

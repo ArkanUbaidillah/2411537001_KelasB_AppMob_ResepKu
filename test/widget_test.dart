@@ -163,4 +163,20 @@ void main() {
     expect(find.text('Email atau password salah.'), findsOneWidget);
     expect(find.byType(RecipeTile), findsNothing);
   });
+
+  // Latihan 1
+  testWidgets('Lupa password menampilkan SnackBar', (tester) async {
+    usePhoneSize(tester);
+    await tester.pumpWidget(buildApp(okClient(), auth: FakeAuthService()));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+        find.widgetWithText(TextFormField, 'Email'), 'mahasiswa@unand.ac.id');
+    await tester.tap(find.text('Lupa password?'));
+    await tester.pump(); // Future sendPasswordReset selesai
+    await tester.pump(const Duration(milliseconds: 100)); // SnackBar tampil
+
+    expect(find.text('Jika email terdaftar, tautan reset sudah dikirim.'),
+        findsOneWidget);
+  });
 }
