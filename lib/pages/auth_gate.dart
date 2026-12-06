@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:resepku/pages/home_page.dart';
 import 'package:resepku/pages/login_page.dart';
+import 'package:resepku/providers/favorite_provider.dart';
 import 'package:resepku/services/auth_service.dart';
 
 /// Menentukan halaman pertama berdasarkan status login.
@@ -21,7 +22,18 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
-    _authStream = context.read<AuthService>().authStateChanges();
+    final favorites = context.read<FavoriteProvider>();
+    // Latihan 3: setiap kali akun berganti, favorit dimuat ulang untuk
+    // akun tersebut sebelum HomePage tampil
+    _authStream =
+        context.read<AuthService>().authStateChanges().asyncMap((email) async {
+      if (email == null) {
+        favorites.reset();
+      } else {
+        await favorites.load();
+      }
+      return email;
+    });
   }
 
   @override

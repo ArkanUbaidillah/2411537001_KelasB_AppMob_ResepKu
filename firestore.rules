@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Latihan 3 (bonus): setiap user hanya dapat membaca dan menulis datanya sendiri.
+// Salin isi file ini ke Firebase Console -> Firestore Database -> Rules, lalu Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/favorites/{recipeId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -1,10 +1,7 @@
-import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:resepku/data/favorite_database.dart';
+import 'package:resepku/data/firestore_favorite_store.dart';
 import 'package:resepku/firebase_options.dart';
 import 'package:resepku/pages/auth_gate.dart';
 import 'package:resepku/providers/favorite_provider.dart';
@@ -12,7 +9,6 @@ import 'package:resepku/providers/settings_provider.dart';
 import 'package:resepku/services/auth_service.dart';
 import 'package:resepku/services/recipe_service.dart';
 import 'package:resepku/widgets/identity_footer.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<void> main() async {
   // Wajib sebelum memakai plugin di dalam main
@@ -22,19 +18,11 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Tambahan untuk Windows/Linux: plugin sqflite hanya ada di Android, iOS,
-  // dan macOS. Di desktop dipakai SQLite versi komputer (sqflite_common_ffi).
-  // Di Android, desktopFactory bernilai null sehingga FavoriteDatabase
-  // tetap memakai databaseFactorySqflitePlugin seperti di modul.
-  DatabaseFactory? desktopFactory;
-  if (!kIsWeb && (Platform.isWindows || Platform.isLinux)) {
-    sqfliteFfiInit();
-    desktopFactory = databaseFactoryFfi;
-  }
-
   final settings = SettingsProvider();
-  final favorites = FavoriteProvider(FavoriteDatabase(factory: desktopFactory));
-  await Future.wait([settings.load(), favorites.load()]);
+  // Latihan 3: favorit disimpan di Cloud Firestore per akun.
+  // load() dipanggil AuthGate setelah user diketahui, bukan di sini.
+  final favorites = FavoriteProvider(FirestoreFavoriteStore());
+  await settings.load();
 
   runApp(
     MultiProvider(

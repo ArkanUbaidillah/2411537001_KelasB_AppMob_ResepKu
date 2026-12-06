@@ -20,6 +20,12 @@ class FavoriteProvider extends ChangeNotifier {
   bool isFavorite(Recipe recipe) =>
       _items.any((f) => f.recipe.id == recipe.id);
 
+  /// Latihan 3: mengosongkan memori saat logout (data di Firestore tetap ada).
+  void reset() {
+    _items = [];
+    notifyListeners();
+  }
+
   /// Mengisi memori dari penyimpanan saat aplikasi dibuka.
   Future<void> load() async {
     _items = await _store.getAll();

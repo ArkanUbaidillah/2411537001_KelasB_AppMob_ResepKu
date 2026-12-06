@@ -22,6 +22,8 @@ dependencies:
   # Modul 10 Bagian B: Firebase Authentication
   firebase_core: '>=4.0.0 <6.0.0'
   firebase_auth: '>=6.0.0 <8.0.0'
+  # Latihan 3 (bonus): favorit per akun
+  cloud_firestore: '>=6.0.0 <8.0.0'
 
 dev_dependencies:
   flutter_test:
